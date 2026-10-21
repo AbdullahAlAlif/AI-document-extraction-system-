@@ -1,37 +1,48 @@
-import logging
 import tempfile
+import time
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, UploadFile
 
-from extraction import HANDLERS, extract_text
-from llm_parsing import parse_resume_hybrid
-from parsing import missing_fields
+from pipeline import (
+    ExtractionError,
+    UnsupportedFile,
+    build_summary,
+    process_file,
+    process_named,
+    save_json,
+)
 from schemas import ExtractionResult
 
-log = logging.getLogger("api")
 app = FastAPI(title="Resume Extraction API")
+
+
+def store_upload(file: UploadFile, folder: str) -> tuple[Path, str]:
+    name = Path(file.filename or "upload").name
+    path = Path(folder) / f"upload{Path(name).suffix.lower()}"  # fixed name: the client's filename is never a path
+    path.write_bytes(file.file.read())
+    return path, name
 
 
 @app.post("/extract", response_model=ExtractionResult)
 def extract(file: UploadFile) -> ExtractionResult:
-    suffix = Path(file.filename or "").suffix.lower()
-    if suffix not in HANDLERS:
-        raise HTTPException(415, f"unsupported file type: {suffix or 'unknown'}")
-
     with tempfile.TemporaryDirectory() as tmp:
-        path = Path(tmp) / f"upload{suffix}"  # fixed name, so the client's filename is never used
-        path.write_bytes(file.file.read())
+        path, name = store_upload(file, tmp)
         try:
-            text, tools = extract_text(path)
-        except Exception as e:  # corrupted, encrypted, unreadable
-            log.exception("extraction failed")
-            raise HTTPException(422, f"could not read file: {e}") from e
+            result = process_file(path)
+        except UnsupportedFile as e:
+            raise HTTPException(415, str(e)) from e
+        except ExtractionError as e:
+            raise HTTPException(422, str(e)) from e
+    save_json(name, result)
+    return result
 
-    if not text.strip():
-        raise HTTPException(422, "no text could be extracted from the file")
 
-    data, method = parse_resume_hybrid(text)
-    return ExtractionResult(
-        data=data, missing_fields=missing_fields(data), tools_used=tools, parsing=method
-    )
+@app.post("/extract/batch")
+def extract_batch(files: list[UploadFile]) -> dict:
+    start, entries = time.perf_counter(), []
+    with tempfile.TemporaryDirectory() as tmp:
+        for file in files:  # one after another: the OCR code shares state
+            path, name = store_upload(file, tmp)
+            entries.append(process_named(path, name))
+    return build_summary(entries, time.perf_counter() - start)

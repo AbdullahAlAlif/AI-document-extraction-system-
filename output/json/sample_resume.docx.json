@@ -1,0 +1,36 @@
+{
+  "data": {
+    "name": "Ayesha Rahman",
+    "education": [
+      "BSc in Computer Science and Engineering",
+      "Dhaka University of Engineering & Technology, 2019 - 2023",
+      "Higher Secondary Certificate (HSC)",
+      "Gazipur Cantonment College, 2017 - 2019"
+    ],
+    "skills": [
+      "Python",
+      "SQL",
+      "JavaScript",
+      "Git",
+      "Docker",
+      "Excel",
+      "Power BI",
+      "Machine Learning",
+      "Data Analysis",
+      "REST API"
+    ],
+    "experiences": [
+      {
+        "position": "Data Intern, Tech Solutions Ltd., 2023 - Present",
+        "description": "Built dashboards and cleaned datasets for weekly reports."
+      }
+    ],
+    "email": "ayesha.rahman@example.com",
+    "phone": "+8801712345678"
+  },
+  "missing_fields": [],
+  "tools_used": [
+    "python-docx"
+  ],
+  "parsing": "regex"
+}

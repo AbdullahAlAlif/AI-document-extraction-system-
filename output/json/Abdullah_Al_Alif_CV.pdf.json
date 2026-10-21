@@ -1,0 +1,57 @@
+{
+  "data": {
+    "name": "ABDULLAH AL ALIF",
+    "education": [
+      "International University of Business Agriculture and Technology (IUBAT)\nExpected 2026\nBachelor of Science in Computer Science — CGPA: 3.90/4.00",
+      "Milestone College\nHigher Secondary Certificate (HSC) — GPA: 5.00/5.00",
+      "NJM High School\nSecondary School Certificate (SSC) — GPA: 5.00/5.00"
+    ],
+    "skills": [
+      "Python",
+      "JavaScript",
+      "React",
+      "tailwind",
+      "typescript",
+      "Django",
+      "Express",
+      "FastAPI",
+      "PostgreSQL",
+      "MongoDB",
+      "Deep Learning",
+      "NLP",
+      "Computer Vision",
+      "LLMs",
+      "RAG",
+      "BERT",
+      "LangChain",
+      "Streamlit",
+      "ChromaDB",
+      "HuggingFace",
+      "System Design",
+      "APIs",
+      "Data Pipelines"
+    ],
+    "experiences": [
+      {
+        "position": "IT Intern – AI & Automation Engineering | Ha-Meem Group",
+        "description": "Open-Source OCR R&D: Evaluated OCR engines (e.g., Tesseract, EasyOCR) for text extraction on enterprise documents.\nProcess Automation: Assisted in designing Python scripts to automate routine workflows, including multi-platform HR job postings. .\nSystem Evaluation: Assessed legacy IT infrastructure and analyzed integration requirements for enterprise AI tools."
+      },
+      {
+        "position": "Research Assistant — NARP",
+        "description": "Conducted research on deep learning, NLP, and computer vision systems.\nExperimented with real-world datasets and optimized model performance.\nExplored emerging areas including agentic AI systems and quantum computing."
+      },
+      {
+        "position": "Research Leader — IEEE CIS, IUBAT Student Branch",
+        "description": "Led AI research teams and mentored students on technical projects.\nSupervised multiple research works, including architecture design and evaluation.\nDelivered successful research outputs through structured collaboration."
+      }
+    ],
+    "email": "alif126426@gmail.com",
+    "phone": "+8801805412492"
+  },
+  "missing_fields": [],
+  "tools_used": [
+    "pymupdf",
+    "tesseract"
+  ],
+  "parsing": "regex+llm"
+}
