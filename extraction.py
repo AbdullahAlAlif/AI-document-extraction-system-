@@ -11,6 +11,7 @@ from docx.oxml.ns import qn
 from docx.table import Table
 from docx.text.paragraph import Paragraph
 from PIL import Image, UnidentifiedImageError
+from paddleocr import PaddleOCR 
 
 BASE = Path(__file__).resolve().parent
 IN_DIR, OUT_DIR = BASE / "documents", BASE / "output"
@@ -41,14 +42,14 @@ tesseract_text = traced("tesseract")(pytesseract.image_to_string)
 
 @lru_cache(maxsize=1)
 def paddle():
-    from paddleocr import PaddleOCR  # lazy: heavy import, only needed for handwriting
+     
     return PaddleOCR(lang="en")
 
 
-def is_handwritten(img: Image.Image) -> bool:
+def tesseract_unsure(img: Image.Image) -> bool:
     data = pytesseract.image_to_data(img, output_type=pytesseract.Output.DICT)
     confs = [float(c) for c, t in zip(data["conf"], data["text"]) if t.strip() and float(c) >= 0]
-    return not confs or sum(confs) / len(confs) < HANDWRITING_CONF
+    return len(confs) >= MIN_WORDS and median(confs) < MIN_CONFIDENCE
 
 
 @traced("paddleocr")
@@ -64,7 +65,7 @@ def paddle_text(img: Image.Image) -> str:
 
 def ocr(img: Image.Image) -> str:
     img = img.convert("RGB")
-    return paddle_text(img) if is_handwritten(img) else tesseract_text(img)
+    return paddle_text(img) if tesseract_unsure(img) else tesseract_text(img)
 
 
 def ocr_blob(blob: bytes) -> str:
