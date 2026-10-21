@@ -1,6 +1,6 @@
 import re
-
 from pydantic import BaseModel, EmailStr, field_validator
+from typing import Literal
 
 
 def normalize_bd_phone(raw: str) -> str | None:
@@ -12,24 +12,27 @@ def normalize_bd_phone(raw: str) -> str | None:
     return f"+880{digits}" if len(digits) == 10 else None
 
 
-class Resume(BaseModel):
+
+class Profile(BaseModel):
+    """Fields the LLM may fill."""
     name: str | None = None
-    email: EmailStr | None = None
-    phone: str | None = None
     education: list[str] = []
     skills: list[str] = []
+
+
+class Resume(Profile):
+    """Profile plus the fields found by regex."""
+    email: EmailStr | None = None
+    phone: str | None = None
 
     @field_validator("phone")
     @classmethod
     def check_phone(cls, v):
-        if v is None:
-            return v
-        phone = normalize_bd_phone(v)
-        if not phone:
-            raise ValueError("phone must be a Bangladesh number: +880 followed by 10 digits")
-        return phone
+        return normalize_bd_phone(v) if v else None
+
 
 class ExtractionResult(BaseModel):
     data: Resume
     missing_fields: list[str]
     tools_used: list[str]
+    parsing: Literal["regex", "regex+llm"]

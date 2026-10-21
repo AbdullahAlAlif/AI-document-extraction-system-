@@ -12,6 +12,12 @@ from docx.table import Table
 from docx.text.paragraph import Paragraph
 from PIL import Image, UnidentifiedImageError
 from paddleocr import PaddleOCR 
+import threading
+
+from statistics import median
+
+MIN_CONFIDENCE = 60  # median Tesseract confidence below this => unsure
+MIN_WORDS = 5        # need at least this many words to judge
 
 BASE = Path(__file__).resolve().parent
 IN_DIR, OUT_DIR = BASE / "documents", BASE / "output"
@@ -125,6 +131,15 @@ def from_docx(path: Path) -> str:
 
 
 HANDLERS = {".pdf": from_pdf, ".docx": from_docx, **{e: from_image for e in IMAGE_EXT}}
+
+LOCK = threading.Lock()  # USED is a shared global, so process one file at a time
+
+
+def extract_text(path: Path) -> tuple[str, list[str]]:
+    with LOCK:
+        USED.clear()
+        text = HANDLERS[path.suffix.lower()](path)
+        return text, sorted(USED)
 
 
 def main():

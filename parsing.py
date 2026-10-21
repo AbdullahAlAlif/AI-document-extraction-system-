@@ -80,3 +80,7 @@ def parse_resume(text: str) -> Resume:
         education=sections.get("education", []),
         skills=find_skills(sections.get("skills", [])),
     )
+
+
+def missing_fields(data: Resume) -> list[str]:
+    return [field for field, value in data.model_dump().items() if not value]
