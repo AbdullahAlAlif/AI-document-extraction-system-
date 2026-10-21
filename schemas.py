@@ -13,11 +13,16 @@ def normalize_bd_phone(raw: str) -> str | None:
 
 
 
+class Experience(BaseModel):
+    position: str | None = None
+    description: str | None = None
+
+
 class Profile(BaseModel):
-    """Fields the LLM may fill."""
     name: str | None = None
     education: list[str] = []
     skills: list[str] = []
+    experiences: list[Experience] = []
 
 
 class Resume(Profile):

@@ -12,12 +12,26 @@ PHONE = re.compile(r"\+?\d[\d\s().-]{8,18}\d")
 BULLETS = " \t•·▪●*-– "
 NOT_NAMES = {"resume", "curriculum vitae", "cv", "profile", "summary", "contact"}
 HEADINGS = {
-    "education": "education", "academic background": "education", "qualifications": "education",
-    "skills": "skills", "technical skills": "skills", "core competencies": "skills",
-    "experience": "other", "work experience": "other", "projects": "other",
-    "certifications": "other", "summary": "other", "objective": "other",
-    "languages": "other", "references": "other", "interests": "other",
+    "education": "education",
+    "academic background": "education",
+    "qualifications": "education",
+
+    "skills": "skills",
+    "technical skills": "skills",
+    "core competencies": "skills",
+
+    "experience": "experience",
+    "work experience": "experience",
+
+    "projects": "other",
+    "certifications": "other",
+    "summary": "other",
+    "objective": "other",
+    "languages": "other",
+    "references": "other",
+    "interests": "other",
 }
+
 email_check = TypeAdapter(EmailStr)
 
 
@@ -69,6 +83,26 @@ def find_skills(lines: list[str]) -> list[str]:
         skills += [s.strip(BULLETS) for s in re.split(r"[,;|•·]", line)]
     return list(dict.fromkeys(s for s in skills if 1 < len(s) <= 40))  # dedupe, keep order
 
+def find_experiences(lines: list[str]) -> list[dict]:
+    experiences = []
+    current = {}
+    for line in lines:
+        # Detect a position line (role, company, years)
+        if re.search(r"\d{4}", line):  # crude check for years
+            if current:
+                experiences.append(current)
+                current = {}
+            current["position"] = line
+        else:
+            # Treat as description line
+            if "description" in current:
+                current["description"] += " " + line
+            else:
+                current["description"] = line
+    if current:
+        experiences.append(current)
+    return experiences
+
 
 def parse_resume(text: str) -> Resume:
     lines = clean_lines(text)
@@ -79,7 +113,9 @@ def parse_resume(text: str) -> Resume:
         phone=find_phone(text),
         education=sections.get("education", []),
         skills=find_skills(sections.get("skills", [])),
+        experiences=find_experiences(sections.get("experience", [])),
     )
+
 
 
 def missing_fields(data: Resume) -> list[str]:
