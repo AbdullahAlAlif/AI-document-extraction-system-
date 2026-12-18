@@ -1,0 +1,66 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: document_intelligence
+      POSTGRES_USER: document
+      POSTGRES_PASSWORD: document
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U document -d document_intelligence"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  migrate:
+    build: .
+    command: alembic upgrade head
+    environment: &app_env
+      DATABASE_URL: postgresql+psycopg://document:document@postgres:5432/document_intelligence
+      REDIS_URL: redis://redis:6379/0
+      UPLOAD_DIR: /data/uploads
+      ENABLE_GEMINI: "0"
+    depends_on:
+      postgres:
+        condition: service_healthy
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment: *app_env
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+  worker:
+    build: .
+    command: ["celery", "-A", "tasks:celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
+    environment: *app_env
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+volumes:
+  pg_data:
+  redis_data:
+  uploads:

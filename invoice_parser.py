@@ -16,6 +16,8 @@ LABELS = {
     "subtotal": r"sub\s*total",
     "tax": r"(?:sales\s*)?tax(?:\s*amount)?|vat(?:\s*amount)?",
     "total": r"grand\s*total|total(?:\s*amount|\s*due)?|amount\s*due",
+    "discount": r"discount(?:\s*amount)?",
+    "charges": r"additional\s*charges|shipping(?:\s*charges)?",
     "currency": r"currency(?:\s*code)?",
 }
 
@@ -81,7 +83,7 @@ def labeled(text: str, pattern: str) -> str | None:
 
 def parse_invoice(text: str) -> Invoice:
     fields = {name: labeled(text, pattern) for name, pattern in LABELS.items()}
-    for name in ("subtotal", "tax", "total"):
+    for name in ("subtotal", "tax", "total", "discount", "charges"):
         fields[name] = parse_money(fields[name])
     fields["invoice_date"] = parse_date(fields["invoice_date"])
     currency = fields["currency"]

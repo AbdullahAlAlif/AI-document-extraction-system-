@@ -6,6 +6,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, UploadFile
 
+from documents_api import router as documents_router
 from extraction import DOCUMENT_EXT
 from pipeline import ExtractionError, UnsupportedFile
 from schemas import ExtractionResult
@@ -16,7 +17,8 @@ async def lifespan(app: FastAPI):
     yield
     shutdown()
 
-app = FastAPI(title="Document Intelligence API", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="Document Intelligence API", version="0.2.0", lifespan=lifespan)
+app.include_router(documents_router)
 MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_MB", "100")) * 1024 * 1024
 
 

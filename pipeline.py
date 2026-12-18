@@ -16,7 +16,7 @@ class ExtractionError(ValueError):
     pass
 
 
-def process_file(path: Path, filename: str | None = None) -> ExtractionResult:
+def process_file(path: Path, filename: str | None = None, text_sink=None) -> ExtractionResult:
     suffix = path.suffix.lower()
     if suffix not in DOCUMENT_EXT:
         raise UnsupportedFile(f"Unsupported file type: {suffix or 'unknown'}")
@@ -24,11 +24,13 @@ def process_file(path: Path, filename: str | None = None) -> ExtractionResult:
     try:
         if suffix in {".csv", ".xlsx", ".xls"}:
             tools.add("csv" if suffix == ".csv" else "pandas")
-            results, warnings = extract_sheets(path)
+            results, warnings = extract_sheets(path, text_sink)
         else:
             # Keep pages separate so a 1,000-page file is never one LLM prompt.
             # Merge adjacent pages only when they explicitly share an invoice number.
             for part in iter_text(path, tools):
+                if text_sink:
+                    text_sink(f"--- Page {part.page} ---\n{part.text}")
                 if not part.text.strip():
                     warnings.append(f"Page {part.page}: no text extracted")
                     continue

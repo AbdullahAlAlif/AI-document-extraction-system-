@@ -14,6 +14,8 @@ ALIASES = {
     "subtotal": ("subtotal", "sub total"),
     "tax": ("tax", "tax amount", "vat"),
     "total": ("total", "total amount", "grand total"),
+    "discount": ("discount", "discount amount"),
+    "charges": ("charges", "additional charges", "shipping"),
     "currency": ("currency", "currency code"),
     "description": ("description", "item", "item description"),
     "quantity": ("quantity", "qty"),
@@ -43,7 +45,7 @@ def sheets(path: Path) -> Iterator[tuple[str, object]]:
                 yield name, frame.itertuples(index=False, name=None)
 
 
-def extract_sheets(path: Path) -> tuple[list[ExtractedInvoice], list[str]]:
+def extract_sheets(path: Path, text_sink=None) -> tuple[list[ExtractedInvoice], list[str]]:
     from invoice_parser import parse_date, parse_money
 
     results, warnings = [], []
@@ -51,6 +53,8 @@ def extract_sheets(path: Path) -> tuple[list[ExtractedInvoice], list[str]]:
         headers = None
         groups = {}
         for row_num, row in enumerate(rows, 1):
+            if text_sink:
+                text_sink(f"[{name} row {row_num}] " + " | ".join(str(v) for v in row))
             if headers is None:
                 candidate = [LOOKUP.get(key(v)) for v in row]
                 if "invoice_number" in candidate and sum(v is not None for v in candidate) >= 2:
@@ -74,7 +78,7 @@ def extract_sheets(path: Path) -> tuple[list[ExtractedInvoice], list[str]]:
                     fields["invoice_date"] = parse_date(values["invoice_date"])
                     if fields["invoice_date"] is None:
                         notes.append("Unrecognized invoice date")
-                for field in ("subtotal", "tax", "total"):
+                for field in ("subtotal", "tax", "total", "discount", "charges"):
                     if field in values:
                         fields[field] = parse_money(values[field])
                         if fields[field] is None:

@@ -20,6 +20,8 @@ class Invoice(BaseModel):
     subtotal: Decimal | None = None
     tax: Decimal | None = None
     total: Decimal | None = None
+    discount: Decimal | None = None
+    charges: Decimal | None = None
     currency: str | None = None
     line_items: list[LineItem] = Field(default_factory=list)
 
