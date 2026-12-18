@@ -1,43 +1,48 @@
-import re
-from pydantic import BaseModel, EmailStr, field_validator
+from datetime import date
+from decimal import Decimal
 from typing import Literal
 
-
-def normalize_bd_phone(raw: str) -> str | None:
-    digits = re.sub(r"\D", "", raw)
-    for prefix in ("00880", "880", "0"):  # international, country code, local trunk zero
-        if digits.startswith(prefix):
-            digits = digits[len(prefix):]
-            break
-    return f"+880{digits}" if len(digits) == 10 else None
+from pydantic import BaseModel, Field
 
 
-
-class Experience(BaseModel):
-    position: str | None = None
+class LineItem(BaseModel):
     description: str | None = None
+    quantity: Decimal | None = None
+    unit_price: Decimal | None = None
+    amount: Decimal | None = None
 
 
-class Profile(BaseModel):
-    name: str | None = None
-    education: list[str] = []
-    skills: list[str] = []
-    experiences: list[Experience] = []
+class Invoice(BaseModel):
+    invoice_number: str | None = None
+    invoice_date: date | None = None
+    supplier_name: str | None = None
+    customer_name: str | None = None
+    subtotal: Decimal | None = None
+    tax: Decimal | None = None
+    total: Decimal | None = None
+    currency: str | None = None
+    line_items: list[LineItem] = Field(default_factory=list)
 
 
-class Resume(Profile):
-    """Profile plus the fields found by regex."""
-    email: EmailStr | None = None
-    phone: str | None = None
+class SourcePart(BaseModel):
+    text: str
+    page: int | None = None
+    sheet: str | None = None
+    row: int | None = None
 
-    @field_validator("phone")
-    @classmethod
-    def check_phone(cls, v):
-        return normalize_bd_phone(v) if v else None
+
+class ExtractedInvoice(BaseModel):
+    data: Invoice
+    source_pages: list[int] = Field(default_factory=list)
+    source_sheet: str | None = None
+    source_rows: list[int] = Field(default_factory=list)
+    missing_fields: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+    parsing: Literal["rules", "rules+llm", "spreadsheet"] = "rules"
 
 
 class ExtractionResult(BaseModel):
-    data: Resume
-    missing_fields: list[str]
-    tools_used: list[str]
-    parsing: Literal["regex", "regex+llm"]
+    filename: str
+    invoices: list[ExtractedInvoice]
+    tools_used: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)

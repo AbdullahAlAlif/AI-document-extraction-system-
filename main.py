@@ -1,27 +1,46 @@
+"""Synchronous invoice API. Durable background jobs are planned for Commit 2."""
+import os
 import tempfile
-import time
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, UploadFile
 
-from pipeline import (
-    ExtractionError,
-    UnsupportedFile,
-    build_summary,
-    process_file,
-    process_named,
-    save_json,
-)
+from extraction import DOCUMENT_EXT
+from pipeline import ExtractionError, UnsupportedFile
 from schemas import ExtractionResult
+from pdf_worker import process_upload, shutdown
 
-app = FastAPI(title="Resume Extraction API")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    yield
+    shutdown()
+
+app = FastAPI(title="Document Intelligence API", version="0.1.0", lifespan=lifespan)
+MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_MB", "100")) * 1024 * 1024
 
 
 def store_upload(file: UploadFile, folder: str) -> tuple[Path, str]:
-    name = Path(file.filename or "upload").name
-    path = Path(folder) / f"upload{Path(name).suffix.lower()}"  # fixed name: the client's filename is never a path
-    path.write_bytes(file.file.read())
+    name = (file.filename or "upload").replace("\\", "/").split("/")[-1]
+    suffix = Path(name).suffix.lower()
+    if suffix not in DOCUMENT_EXT:
+        raise HTTPException(415, f"Unsupported file type: {suffix}")
+    # Each upload gets a separate temporary directory, including within a batch.
+    folder_path = Path(tempfile.mkdtemp(dir=folder))
+    path = folder_path / ("upload" + suffix)
+    size = 0
+    with path.open("wb") as output:
+        while chunk := file.file.read(1024 * 1024):
+            size += len(chunk)
+            if size > MAX_UPLOAD_BYTES:
+                raise HTTPException(413, "Upload exceeds configured size limit")
+            output.write(chunk)
     return path, name
+
+
+@app.get("/health")
+def health() -> dict:
+    return {"status": "ok"}
 
 
 @app.post("/extract", response_model=ExtractionResult)
@@ -29,20 +48,24 @@ def extract(file: UploadFile) -> ExtractionResult:
     with tempfile.TemporaryDirectory() as tmp:
         path, name = store_upload(file, tmp)
         try:
-            result = process_file(path)
-        except UnsupportedFile as e:
-            raise HTTPException(415, str(e)) from e
-        except ExtractionError as e:
-            raise HTTPException(422, str(e)) from e
-    save_json(name, result)
-    return result
+            return process_upload(path, name)
+        except UnsupportedFile as exc:
+            raise HTTPException(415, str(exc)) from exc
+        except ExtractionError as exc:
+            raise HTTPException(422, str(exc)) from exc
 
 
 @app.post("/extract/batch")
 def extract_batch(files: list[UploadFile]) -> dict:
-    start, entries = time.perf_counter(), []
+    entries = []
     with tempfile.TemporaryDirectory() as tmp:
-        for file in files:  # one after another: the OCR code shares state
-            path, name = store_upload(file, tmp)
-            entries.append(process_named(path, name))
-    return build_summary(entries, time.perf_counter() - start)
+        for file in files:
+            try:
+                path, name = store_upload(file, tmp)
+                result = process_upload(path, name)
+                entries.append({"file": name, "status": "success", "result": result.model_dump(mode="json")})
+            except (HTTPException, ExtractionError) as exc:
+                entries.append({"file": file.filename, "status": "failed",
+                                "error": str(exc.detail if isinstance(exc, HTTPException) else exc)})
+    return {"total": len(entries), "succeeded": sum(e["status"] == "success" for e in entries),
+            "failed": sum(e["status"] == "failed" for e in entries), "files": entries}
