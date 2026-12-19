@@ -88,7 +88,8 @@ def find_doc(db: Session, doc_id: str, lock: bool = False) -> Document:
 def status(doc_id: str, db: Session = Depends(get_db)):
     doc = find_doc(db, doc_id)
     return {"id": doc.id, "filename": doc.filename, "status": doc.status,
-            "error": doc.error, "updated_at": doc.updated_at}
+            "error": doc.error, "updated_at": doc.updated_at, "revision": doc.search_revision,
+            "index_status": doc.index_status, "index_error": doc.index_error}
 
 
 @router.get("/{doc_id}")
@@ -97,6 +98,7 @@ def result(doc_id: str, db: Session = Depends(get_db)):
     return {
         "id": doc.id, "filename": doc.filename, "status": doc.status, "error": doc.error,
         "metadata": doc.metadata_json, "extracted_text": doc.extracted_text,
+        "revision": doc.search_revision, "index_status": doc.index_status, "index_error": doc.index_error,
         "invoices": [{"id": r.id, "data": r.data, "source": r.source,
                       "validation_errors": [{"rule": i.rule, "field": i.field, "message": i.message}
                                             for i in r.issues]} for r in doc.invoices],
@@ -110,6 +112,8 @@ def reprocess(doc_id: str, db: Session = Depends(get_db)):
     doc = find_doc(db, doc_id, lock=True)
     token = new_id()
     doc.run_token, doc.status, doc.error = token, "queued", None
+    doc.search_revision += 1
+    doc.index_status, doc.index_error = "pending", None
     event(db, doc_id, "requeued")
     db.commit()
     dispatch(doc_id, token)

@@ -8,6 +8,7 @@ from sqlalchemy.orm import sessionmaker
 
 import documents_api
 import jobs
+import search_index
 from database import Base, make_engine
 from main import app
 from models import Document, new_id
@@ -32,6 +33,8 @@ def db(tmp_path, monkeypatch):
     Base.metadata.create_all(engine)
     factory = sessionmaker(bind=engine, expire_on_commit=False)
     monkeypatch.setattr(jobs, "SessionLocal", factory)
+    monkeypatch.setattr(search_index, "SessionLocal", factory)
+    monkeypatch.setattr(jobs, "queue_index", lambda *args: None)
     monkeypatch.setattr(documents_api, "SessionLocal", factory)
     monkeypatch.setattr(jobs, "UPLOAD_DIR", tmp_path)
     monkeypatch.setattr(documents_api, "UPLOAD_DIR", tmp_path)

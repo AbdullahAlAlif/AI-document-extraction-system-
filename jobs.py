@@ -9,6 +9,7 @@ from database import SessionLocal
 from models import Document, InvoiceRecord, ProcessingEvent, ValidationErrorRecord
 from pipeline import ExtractionError, process_file
 from validation import identity, validate_invoice
+from search_index import build_search_text, queue_index, refresh_chunks
 
 
 def event(session, doc_id, name, **details):
@@ -84,8 +85,14 @@ def run_document(doc_id: str, token: str, resume: bool = False) -> str:
         doc.metadata_json = {"tools_used": result.tools_used, "warnings": result.warnings}
         doc.status = "needs_review" if has_issues or result.warnings else "completed"
         doc.error = None
+        doc.search_text = build_search_text(doc.filename, doc.extracted_text, [r.data for r in doc.invoices])
+        doc.search_revision += 1
+        doc.index_status, doc.index_error = "queued", None
+        refresh_chunks(session, doc)
+        revision, status = doc.search_revision, doc.status
         event(session, doc_id, doc.status, invoices=len(result.invoices))
-        return doc.status
+    queue_index(doc_id, revision)
+    return status
 
 
 def enqueue(doc_id: str, token: str):

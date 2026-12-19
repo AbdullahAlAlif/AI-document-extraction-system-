@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:16
+    image: pgvector/pgvector:pg16
     environment:
       POSTGRES_DB: document_intelligence
       POSTGRES_USER: document
@@ -33,6 +33,7 @@ services:
       DATABASE_URL: postgresql+psycopg://document:document@postgres:5432/document_intelligence
       REDIS_URL: redis://redis:6379/0
       UPLOAD_DIR: /data/uploads
+      FASTEMBED_CACHE_PATH: /data/models
       ENABLE_GEMINI: "0"
     depends_on:
       postgres:
@@ -44,6 +45,7 @@ services:
     environment: *app_env
     volumes:
       - uploads:/data/uploads
+      - models:/data/models
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -55,6 +57,7 @@ services:
     environment: *app_env
     volumes:
       - uploads:/data/uploads
+      - models:/data/models
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -64,3 +67,4 @@ volumes:
   pg_data:
   redis_data:
   uploads:
+  models:

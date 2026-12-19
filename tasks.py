@@ -27,3 +27,15 @@ def process_document(self, doc_id: str, token: str):
             raise self.retry(exc=exc, countdown=5 * (self.request.retries + 1))
         mark_failed(doc_id, token, f"Worker error: {type(exc).__name__}")
         raise
+
+
+@celery_app.task(bind=True, max_retries=2, name="documents.index")
+def index_document(self, doc_id: str, revision: int):
+    from search_index import fail_index, index_document_data
+    try:
+        return index_document_data(doc_id, revision)
+    except Exception as exc:
+        if self.request.retries < self.max_retries:
+            raise self.retry(exc=exc, countdown=5 * (self.request.retries + 1))
+        fail_index(doc_id, revision, f"Indexing failed: {type(exc).__name__}")
+        raise

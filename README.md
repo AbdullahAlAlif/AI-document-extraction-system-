@@ -1,6 +1,6 @@
 # Document Intelligence System
 
-Invoice extraction for PDF, JPG, PNG, TIFF, XLSX, XLS and CSV, with background processing, PostgreSQL storage and financial validation.
+Invoice extraction for PDF, JPG, PNG, TIFF, XLSX, XLS and CSV, with background processing, financial validation, search and document verification.
 
 ## Run with Docker Compose
 
@@ -119,6 +119,83 @@ PostgreSQL stores document metadata, text, structured invoices, validation error
 - [x] Docker Compose configuration
 - [ ] Live PostgreSQL and Redis integration verification with Docker
 
+## Search and review
+
+After upgrading an existing installation, run migrations and queue embeddings for previously processed documents. New uploads and corrections index automatically.
+
+~~~powershell
+docker compose up --build -d
+docker compose exec api python reindex.py
+~~~
+
+The local FastEmbed model downloads on first use and is cached in the models volume. The API and workers need network access for the initial download. Keyword search remains available while semantic indexing is queued or failed. Inspect index_status and index_error in the document response. Retry one document with POST /documents/{id}/reindex.
+
+| Endpoint | Purpose |
+| --- | --- |
+| GET /documents | List documents with status, supplier, currency and date filters |
+| GET /search?q=laptop | Keyword search with optional filters and pagination |
+| POST /search/semantic | Search by meaning using local embeddings |
+| PATCH /documents/{id}/invoices/{invoice_id} | Correct fields and revalidate |
+| POST /verify | Compare a PDF with another PDF or spreadsheet |
+| GET /verify/{id} | Retrieve a saved verification |
+
+Example semantic request body
+
+~~~json
+{
+  "query": "computer equipment purchases",
+  "currency": "USD",
+  "date_from": "2025-01-01",
+  "limit": 10
+}
+~~~
+
+Read the document revision and invoice ID before submitting a correction
+
+~~~json
+{
+  "expected_revision": 1,
+  "reviewer": "Reviewer",
+  "changes": {"total": "110.00"}
+}
+~~~
+
+Corrections are audited and revalidated. A stale revision returns HTTP 409. Reprocessing replaces extracted results and corrections when the new run succeeds. Reviewer names are supplied by the caller and are not authenticated.
+
+Example verification request
+
+~~~json
+{
+  "left_document_id": "PDF_DOCUMENT_ID",
+  "right_document_id": "PDF_OR_SPREADSHEET_DOCUMENT_ID"
+}
+~~~
+
+Verification matches supplier and invoice number, then compares fields and line items. Missing or ambiguous matches require review. The saved result includes document revisions and validation statuses. A match means the extracted values agree, even if both documents contain the same calculation error.
+
+Keyword search uses PostgreSQL full-text search on bounded chunks. A query's terms must match within a chunk. Semantic search uses pgvector cosine distance over locally generated 384-dimensional embeddings. Search includes original OCR text and current corrected fields, so an old OCR value may still match a keyword. The first model is English-oriented.
+
+## Commit 3 checklist
+
+- [x] Document listing, filtering and keyword search
+- [x] Local semantic embeddings and pgvector storage
+- [x] Background indexing, backfill and reindexing
+- [x] Audited manual corrections and revalidation
+- [x] PDF-to-PDF and PDF-to-spreadsheet comparison
+- [x] Saved verification results
+- [x] Automated search, correction, comparison and embedding tests
+- [ ] Live PostgreSQL and Redis integration verification
+
+Run the optional real embedding tests after installing requirements-dev.txt
+
+~~~powershell
+$env:RUN_EMBEDDING_TESTS = '1'
+.\.venv\Scripts\python.exe -m pytest -q tests/test_real_embeddings.py
+Remove-Item Env:RUN_EMBEDDING_TESTS
+~~~
+
+PostgreSQL needs permission to create the vector extension during migration. The Compose database image includes it.
+
 ## Limitations
 
-This is a local prototype. Add authentication, access controls, upload limits at the reverse proxy and a retention policy before handling real financial data. Queue publication and database commits are separate operations. A publication failure is recorded for manual reprocessing. Large PDFs and extracted text are still held in memory. Search, manual corrections, reconciliation and the React interface are planned for later commits.
+This is a local prototype. Add authentication, access controls, upload limits at the reverse proxy and a retention policy before handling real financial data. Queue publication and database commits are separate operations. A publication failure is recorded for manual reprocessing. Large PDFs and extracted text are still held in memory. The React dashboard and broader evaluation are planned for the next commit.
