@@ -8,3 +8,5 @@ output
 documents
 examples/generated
 *.sqlite*
+frontend/node_modules
+frontend/dist

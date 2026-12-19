@@ -63,6 +63,12 @@ services:
         condition: service_completed_successfully
       redis:
         condition: service_healthy
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:3000:80"
+    depends_on:
+      - api
 volumes:
   pg_data:
   redis_data:

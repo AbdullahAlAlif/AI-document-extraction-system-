@@ -1,4 +1,4 @@
-"""Synchronous invoice API. Durable background jobs are planned for Commit 2."""
+"""Document intelligence API and legacy synchronous extraction endpoints."""
 import os
 import tempfile
 from contextlib import asynccontextmanager
@@ -7,6 +7,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, UploadFile
 
 from documents_api import router as documents_router
+from dashboard_api import router as dashboard_router
 from search_api import router as search_router
 from corrections import router as corrections_router
 from verification_api import router as verification_router
@@ -20,8 +21,9 @@ async def lifespan(app: FastAPI):
     yield
     shutdown()
 
-app = FastAPI(title="Document Intelligence API", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="Document Intelligence API", version="1.0.0", lifespan=lifespan)
 app.include_router(documents_router)
+app.include_router(dashboard_router)
 app.include_router(search_router)
 app.include_router(corrections_router)
 app.include_router(verification_router)

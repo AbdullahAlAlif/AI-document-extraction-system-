@@ -4,6 +4,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile
+from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -119,3 +120,13 @@ def reprocess(doc_id: str, db: Session = Depends(get_db)):
     dispatch(doc_id, token)
     db.refresh(doc)
     return {"id": doc.id, "status": doc.status}
+
+
+@router.get("/{doc_id}/file")
+def original_file(doc_id: str, db: Session = Depends(get_db)):
+    doc = find_doc(db, doc_id)
+    path = (UPLOAD_DIR / doc.storage_name).resolve()
+    if path.parent != UPLOAD_DIR.resolve() or not path.is_file():
+        raise HTTPException(404, "Original file not found")
+    inline = path.suffix.lower() in {".pdf", ".jpg", ".jpeg", ".png"}
+    return FileResponse(path, filename=doc.filename, content_disposition_type="inline" if inline else "attachment")

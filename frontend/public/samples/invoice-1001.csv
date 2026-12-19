@@ -1,0 +1,2 @@
+Invoice Number,Invoice Date,Supplier,Customer,Currency,Subtotal,Tax,Total,Description,Quantity,Unit Price,Amount
+INV-1001,2025-04-18,Northstar Office,Atlas Trading,USD,100.00,10.00,110.00,Office supplies,2,50.00,100.00

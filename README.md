@@ -1,6 +1,6 @@
 # Document Intelligence System
 
-Invoice extraction for PDF, JPG, PNG, TIFF, XLSX, XLS and CSV, with background processing, financial validation, search and document verification.
+Invoice extraction for PDF, JPG, PNG, TIFF, XLSX, XLS and CSV, with background processing, financial validation, search, document verification and a React dashboard.
 
 ## Run with Docker Compose
 
@@ -11,7 +11,7 @@ Set-Location -LiteralPath 'D:\Projects\ML\Ai excraticon\AI-document-extraction-s
 docker compose up --build
 ~~~
 
-Open http://127.0.0.1:8000/docs. The migration service creates the database tables before the API and worker start. Two Celery worker processes are configured in compose.yaml. The container includes Tesseract with English language data.
+Open http://127.0.0.1:3000 for the React dashboard or http://127.0.0.1:8000/docs for the API documentation. The migration service creates the database tables before the API and worker start. Two Celery worker processes are configured in compose.yaml. The container includes Tesseract with English language data.
 
 Stop the services with
 
@@ -198,4 +198,50 @@ PostgreSQL needs permission to create the vector extension during migration. The
 
 ## Limitations
 
-This is a local prototype. Add authentication, access controls, upload limits at the reverse proxy and a retention policy before handling real financial data. Queue publication and database commits are separate operations. A publication failure is recorded for manual reprocessing. Large PDFs and extracted text are still held in memory. The React dashboard and broader evaluation are planned for the next commit.
+This is a local prototype. Add authentication, access controls, upload limits at the reverse proxy and a retention policy before handling real financial data. Queue publication and database commits are separate operations. A publication failure is recorded for manual reprocessing. Large PDFs and extracted text are still held in memory. The dashboard and evaluation are intended for a local prototype. The bundled evaluation uses synthetic invoices and does not measure real-world accuracy or production throughput.
+
+## React dashboard
+
+Start the stack with `docker compose up --build` and open http://127.0.0.1:3000. Use **Upload documents** to select multiple files or add the bundled sample files. The workspace refreshes processing statuses automatically. Open a document to view its original, extracted values, validation issues and history, or submit a correction. Search supports keyword and semantic modes. Verification compares two processed documents.
+
+For frontend development, install Node.js 22.12 or newer. With the API and worker running, use another terminal
+
+~~~powershell
+Set-Location frontend
+npm.cmd ci
+npm.cmd run dev
+~~~
+
+Open http://127.0.0.1:5173. The development server proxies /api to http://127.0.0.1:8000. Set API_PROXY_TARGET to override that address.
+
+Frontend checks
+
+~~~powershell
+npm.cmd test
+npm.cmd run build
+npx.cmd playwright install chromium
+npm.cmd run test:e2e
+~~~
+
+The browser tests use mocked API responses. To use an installed Microsoft Edge instead, set `$env:PLAYWRIGHT_CHANNEL = 'msedge'` before running the browser tests. Remove the variable afterward.
+
+## Labeled evaluation
+
+The evaluation generates labeled synthetic PDFs, scans, images and spreadsheets, plus one corrupt PDF. It runs the local extraction pipeline with Gemini disabled. Install the development requirements and Tesseract, then run from the project root
+
+~~~powershell
+$env:TESSERACT_CMD = 'C:\Program Files\Tesseract-OCR\tesseract.exe'
+.\.venv\Scripts\python.exe evaluation\evaluate.py
+~~~
+
+The script writes [report.md](evaluation/report.md) and [report.json](evaluation/report.json). The recorded Windows run extracted 108/108 fields across 12 valid documents. Valid-document success was 12/12, overall success was 12/13 and the expected corrupt-file failure rate was 1/13. Processing took 5.620 seconds total, averaging 0.432 seconds per input. Field accuracy compares nine fields per valid document, including the full line-item list. Failed valid documents count as incorrect. The small, template-based dataset cannot establish accuracy on real invoices.
+
+## Commit 4 checklist
+
+- [x] React workspace, upload, status polling and document review
+- [x] Manual corrections, search and document verification in the dashboard
+- [x] Dashboard summary and original-file API endpoints
+- [x] Docker Compose frontend service
+- [x] Frontend unit tests and browser test suite
+- [x] Labeled synthetic dataset, evaluation script and measured report
+- [ ] Live Compose integration verification requires Docker, PostgreSQL and Redis

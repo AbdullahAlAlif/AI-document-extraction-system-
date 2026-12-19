@@ -1,0 +1,239 @@
+[
+  {
+    "file": "case-001.pdf",
+    "kind": "pdf",
+    "valid": true,
+    "success": true,
+    "seconds": 0.0331,
+    "correct_fields": [
+      "invoice_number",
+      "invoice_date",
+      "supplier_name",
+      "customer_name",
+      "currency",
+      "subtotal",
+      "tax",
+      "total",
+      "line_items"
+    ],
+    "error": null
+  },
+  {
+    "file": "case-002.pdf",
+    "kind": "pdf",
+    "valid": true,
+    "success": true,
+    "seconds": 0.0057,
+    "correct_fields": [
+      "invoice_number",
+      "invoice_date",
+      "supplier_name",
+      "customer_name",
+      "currency",
+      "subtotal",
+      "tax",
+      "total",
+      "line_items"
+    ],
+    "error": null
+  },
+  {
+    "file": "case-003.pdf",
+    "kind": "pdf",
+    "valid": true,
+    "success": true,
+    "seconds": 0.0069,
+    "correct_fields": [
+      "invoice_number",
+      "invoice_date",
+      "supplier_name",
+      "customer_name",
+      "currency",
+      "subtotal",
+      "tax",
+      "total",
+      "line_items"
+    ],
+    "error": null
+  },
+  {
+    "file": "case-004.pdf",
+    "kind": "scan_pdf",
+    "valid": true,
+    "success": true,
+    "seconds": 2.2651,
+    "correct_fields": [
+      "invoice_number",
+      "invoice_date",
+      "supplier_name",
+      "customer_name",
+      "currency",
+      "subtotal",
+      "tax",
+      "total",
+      "line_items"
+    ],
+    "error": null
+  },
+  {
+    "file": "case-005.pdf",
+    "kind": "scan_pdf",
+    "valid": true,
+    "success": true,
+    "seconds": 0.8915,
+    "correct_fields": [
+      "invoice_number",
+      "invoice_date",
+      "supplier_name",
+      "customer_name",
+      "currency",
+      "subtotal",
+      "tax",
+      "total",
+      "line_items"
+    ],
+    "error": null
+  },
+  {
+    "file": "case-006.png",
+    "kind": "png",
+    "valid": true,
+    "success": true,
+    "seconds": 0.7241,
+    "correct_fields": [
+      "invoice_number",
+      "invoice_date",
+      "supplier_name",
+      "customer_name",
+      "currency",
+      "subtotal",
+      "tax",
+      "total",
+      "line_items"
+    ],
+    "error": null
+  },
+  {
+    "file": "case-007.jpg",
+    "kind": "jpg",
+    "valid": true,
+    "success": true,
+    "seconds": 0.7457,
+    "correct_fields": [
+      "invoice_number",
+      "invoice_date",
+      "supplier_name",
+      "customer_name",
+      "currency",
+      "subtotal",
+      "tax",
+      "total",
+      "line_items"
+    ],
+    "error": null
+  },
+  {
+    "file": "case-008.tiff",
+    "kind": "tiff",
+    "valid": true,
+    "success": true,
+    "seconds": 0.8929,
+    "correct_fields": [
+      "invoice_number",
+      "invoice_date",
+      "supplier_name",
+      "customer_name",
+      "currency",
+      "subtotal",
+      "tax",
+      "total",
+      "line_items"
+    ],
+    "error": null
+  },
+  {
+    "file": "case-009.xlsx",
+    "kind": "xlsx",
+    "valid": true,
+    "success": true,
+    "seconds": 0.022,
+    "correct_fields": [
+      "invoice_number",
+      "invoice_date",
+      "supplier_name",
+      "customer_name",
+      "currency",
+      "subtotal",
+      "tax",
+      "total",
+      "line_items"
+    ],
+    "error": null
+  },
+  {
+    "file": "case-010.xls",
+    "kind": "xls",
+    "valid": true,
+    "success": true,
+    "seconds": 0.0301,
+    "correct_fields": [
+      "invoice_number",
+      "invoice_date",
+      "supplier_name",
+      "customer_name",
+      "currency",
+      "subtotal",
+      "tax",
+      "total",
+      "line_items"
+    ],
+    "error": null
+  },
+  {
+    "file": "case-011.csv",
+    "kind": "csv",
+    "valid": true,
+    "success": true,
+    "seconds": 0.0011,
+    "correct_fields": [
+      "invoice_number",
+      "invoice_date",
+      "supplier_name",
+      "customer_name",
+      "currency",
+      "subtotal",
+      "tax",
+      "total",
+      "line_items"
+    ],
+    "error": null
+  },
+  {
+    "file": "case-012.csv",
+    "kind": "csv",
+    "valid": true,
+    "success": true,
+    "seconds": 0.0009,
+    "correct_fields": [
+      "invoice_number",
+      "invoice_date",
+      "supplier_name",
+      "customer_name",
+      "currency",
+      "subtotal",
+      "tax",
+      "total",
+      "line_items"
+    ],
+    "error": null
+  },
+  {
+    "file": "case-013.pdf",
+    "kind": "corrupt",
+    "valid": false,
+    "success": false,
+    "seconds": 0.001,
+    "correct_fields": [],
+    "error": "ExtractionError: Could not read document: Failed to open stream"
+  }
+]

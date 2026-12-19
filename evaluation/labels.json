@@ -1,0 +1,271 @@
+[
+  {
+    "filename": "case-001.pdf",
+    "kind": "pdf",
+    "expected": {
+      "invoice_number": "INV-001",
+      "invoice_date": "2025-04-18",
+      "supplier_name": "Northstar Office",
+      "customer_name": "Atlas Trading",
+      "currency": "USD",
+      "subtotal": "100.00",
+      "tax": "10.00",
+      "total": "110.00",
+      "line_items": [
+        {
+          "description": "Office supplies",
+          "quantity": "2",
+          "unit_price": "50.00",
+          "amount": "100.00"
+        }
+      ]
+    }
+  },
+  {
+    "filename": "case-002.pdf",
+    "kind": "pdf",
+    "expected": {
+      "invoice_number": "INV-002",
+      "invoice_date": "2025-04-18",
+      "supplier_name": "Harbor Supply",
+      "customer_name": "Atlas Trading",
+      "currency": "USD",
+      "subtotal": "110.00",
+      "tax": "11.00",
+      "total": "121.00",
+      "line_items": [
+        {
+          "description": "Office supplies",
+          "quantity": "2",
+          "unit_price": "55.00",
+          "amount": "110.00"
+        }
+      ]
+    }
+  },
+  {
+    "filename": "case-003.pdf",
+    "kind": "pdf",
+    "expected": {
+      "invoice_number": "INV-003",
+      "invoice_date": "2025-04-18",
+      "supplier_name": "Summit Devices",
+      "customer_name": "Atlas Trading",
+      "currency": "USD",
+      "subtotal": "120.00",
+      "tax": "12.00",
+      "total": "132.00",
+      "line_items": [
+        {
+          "description": "Office supplies",
+          "quantity": "2",
+          "unit_price": "60.00",
+          "amount": "120.00"
+        }
+      ]
+    }
+  },
+  {
+    "filename": "case-004.pdf",
+    "kind": "scan_pdf",
+    "expected": {
+      "invoice_number": "INV-004",
+      "invoice_date": "2025-04-18",
+      "supplier_name": "Northstar Office",
+      "customer_name": "Atlas Trading",
+      "currency": "USD",
+      "subtotal": "130.00",
+      "tax": "13.00",
+      "total": "143.00",
+      "line_items": [
+        {
+          "description": "Office supplies",
+          "quantity": "2",
+          "unit_price": "65.00",
+          "amount": "130.00"
+        }
+      ]
+    }
+  },
+  {
+    "filename": "case-005.pdf",
+    "kind": "scan_pdf",
+    "expected": {
+      "invoice_number": "INV-005",
+      "invoice_date": "2025-04-18",
+      "supplier_name": "Harbor Supply",
+      "customer_name": "Atlas Trading",
+      "currency": "USD",
+      "subtotal": "140.00",
+      "tax": "14.00",
+      "total": "154.00",
+      "line_items": [
+        {
+          "description": "Office supplies",
+          "quantity": "2",
+          "unit_price": "70.00",
+          "amount": "140.00"
+        }
+      ]
+    }
+  },
+  {
+    "filename": "case-006.png",
+    "kind": "png",
+    "expected": {
+      "invoice_number": "INV-006",
+      "invoice_date": "2025-04-18",
+      "supplier_name": "Summit Devices",
+      "customer_name": "Atlas Trading",
+      "currency": "USD",
+      "subtotal": "150.00",
+      "tax": "15.00",
+      "total": "165.00",
+      "line_items": [
+        {
+          "description": "Office supplies",
+          "quantity": "2",
+          "unit_price": "75.00",
+          "amount": "150.00"
+        }
+      ]
+    }
+  },
+  {
+    "filename": "case-007.jpg",
+    "kind": "jpg",
+    "expected": {
+      "invoice_number": "INV-007",
+      "invoice_date": "2025-04-18",
+      "supplier_name": "Northstar Office",
+      "customer_name": "Atlas Trading",
+      "currency": "USD",
+      "subtotal": "160.00",
+      "tax": "16.00",
+      "total": "176.00",
+      "line_items": [
+        {
+          "description": "Office supplies",
+          "quantity": "2",
+          "unit_price": "80.00",
+          "amount": "160.00"
+        }
+      ]
+    }
+  },
+  {
+    "filename": "case-008.tiff",
+    "kind": "tiff",
+    "expected": {
+      "invoice_number": "INV-008",
+      "invoice_date": "2025-04-18",
+      "supplier_name": "Harbor Supply",
+      "customer_name": "Atlas Trading",
+      "currency": "USD",
+      "subtotal": "170.00",
+      "tax": "17.00",
+      "total": "187.00",
+      "line_items": [
+        {
+          "description": "Office supplies",
+          "quantity": "2",
+          "unit_price": "85.00",
+          "amount": "170.00"
+        }
+      ]
+    }
+  },
+  {
+    "filename": "case-009.xlsx",
+    "kind": "xlsx",
+    "expected": {
+      "invoice_number": "INV-009",
+      "invoice_date": "2025-04-18",
+      "supplier_name": "Summit Devices",
+      "customer_name": "Atlas Trading",
+      "currency": "USD",
+      "subtotal": "180.00",
+      "tax": "18.00",
+      "total": "198.00",
+      "line_items": [
+        {
+          "description": "Office supplies",
+          "quantity": "2",
+          "unit_price": "90.00",
+          "amount": "180.00"
+        }
+      ]
+    }
+  },
+  {
+    "filename": "case-010.xls",
+    "kind": "xls",
+    "expected": {
+      "invoice_number": "INV-010",
+      "invoice_date": "2025-04-18",
+      "supplier_name": "Northstar Office",
+      "customer_name": "Atlas Trading",
+      "currency": "USD",
+      "subtotal": "190.00",
+      "tax": "19.00",
+      "total": "209.00",
+      "line_items": [
+        {
+          "description": "Office supplies",
+          "quantity": "2",
+          "unit_price": "95.00",
+          "amount": "190.00"
+        }
+      ]
+    }
+  },
+  {
+    "filename": "case-011.csv",
+    "kind": "csv",
+    "expected": {
+      "invoice_number": "INV-011",
+      "invoice_date": "2025-04-18",
+      "supplier_name": "Harbor Supply",
+      "customer_name": "Atlas Trading",
+      "currency": "USD",
+      "subtotal": "200.00",
+      "tax": "20.00",
+      "total": "220.00",
+      "line_items": [
+        {
+          "description": "Office supplies",
+          "quantity": "2",
+          "unit_price": "100.00",
+          "amount": "200.00"
+        }
+      ]
+    }
+  },
+  {
+    "filename": "case-012.csv",
+    "kind": "csv",
+    "expected": {
+      "invoice_number": "INV-012",
+      "invoice_date": "2025-04-18",
+      "supplier_name": "Summit Devices",
+      "customer_name": "Atlas Trading",
+      "currency": "USD",
+      "subtotal": "210.00",
+      "tax": "21.00",
+      "total": "231.00",
+      "line_items": [
+        {
+          "description": "Office supplies",
+          "quantity": "2",
+          "unit_price": "105.00",
+          "amount": "210.00"
+        }
+      ]
+    }
+  },
+  {
+    "filename": "case-013.pdf",
+    "kind": "corrupt",
+    "expected": null
+  }
+]
