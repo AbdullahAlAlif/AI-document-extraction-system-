@@ -4,7 +4,7 @@
     "kind": "pdf",
     "valid": true,
     "success": true,
-    "seconds": 0.0331,
+    "seconds": 0.0212,
     "correct_fields": [
       "invoice_number",
       "invoice_date",
@@ -23,7 +23,7 @@
     "kind": "pdf",
     "valid": true,
     "success": true,
-    "seconds": 0.0057,
+    "seconds": 0.0064,
     "correct_fields": [
       "invoice_number",
       "invoice_date",
@@ -42,7 +42,7 @@
     "kind": "pdf",
     "valid": true,
     "success": true,
-    "seconds": 0.0069,
+    "seconds": 0.0043,
     "correct_fields": [
       "invoice_number",
       "invoice_date",
@@ -61,7 +61,7 @@
     "kind": "scan_pdf",
     "valid": true,
     "success": true,
-    "seconds": 2.2651,
+    "seconds": 1.6241,
     "correct_fields": [
       "invoice_number",
       "invoice_date",
@@ -80,7 +80,7 @@
     "kind": "scan_pdf",
     "valid": true,
     "success": true,
-    "seconds": 0.8915,
+    "seconds": 0.586,
     "correct_fields": [
       "invoice_number",
       "invoice_date",
@@ -99,7 +99,7 @@
     "kind": "png",
     "valid": true,
     "success": true,
-    "seconds": 0.7241,
+    "seconds": 0.5538,
     "correct_fields": [
       "invoice_number",
       "invoice_date",
@@ -118,7 +118,7 @@
     "kind": "jpg",
     "valid": true,
     "success": true,
-    "seconds": 0.7457,
+    "seconds": 0.5111,
     "correct_fields": [
       "invoice_number",
       "invoice_date",
@@ -137,7 +137,7 @@
     "kind": "tiff",
     "valid": true,
     "success": true,
-    "seconds": 0.8929,
+    "seconds": 0.4834,
     "correct_fields": [
       "invoice_number",
       "invoice_date",
@@ -156,7 +156,7 @@
     "kind": "xlsx",
     "valid": true,
     "success": true,
-    "seconds": 0.022,
+    "seconds": 0.016,
     "correct_fields": [
       "invoice_number",
       "invoice_date",
@@ -175,7 +175,7 @@
     "kind": "xls",
     "valid": true,
     "success": true,
-    "seconds": 0.0301,
+    "seconds": 0.0193,
     "correct_fields": [
       "invoice_number",
       "invoice_date",
@@ -194,7 +194,7 @@
     "kind": "csv",
     "valid": true,
     "success": true,
-    "seconds": 0.0011,
+    "seconds": 0.0007,
     "correct_fields": [
       "invoice_number",
       "invoice_date",
@@ -213,7 +213,7 @@
     "kind": "csv",
     "valid": true,
     "success": true,
-    "seconds": 0.0009,
+    "seconds": 0.0006,
     "correct_fields": [
       "invoice_number",
       "invoice_date",
@@ -232,7 +232,7 @@
     "kind": "corrupt",
     "valid": false,
     "success": false,
-    "seconds": 0.001,
+    "seconds": 0.0007,
     "correct_fields": [],
     "error": "ExtractionError: Could not read document: Failed to open stream"
   }
