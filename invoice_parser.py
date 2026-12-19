@@ -77,17 +77,89 @@ def parse_date(value: str | None) -> date | None:
 
 
 def labeled(text: str, pattern: str) -> str | None:
-    match = re.search(r"(?im)^[ \t]*(?:" + pattern + r")[ \t]*(?:[:=][ \t]*|[ \t]+)([^\r\n]+)", text)
-    return match.group(1).strip() if match else None
+    for row in columns(text):
+        for i, cell in enumerate(row):
+            if re.fullmatch(r"(?i)(?:" + pattern + r")(?:\s*\([^)]*\))?\s*[:=]?", cell):
+                if i + 1 < len(row) and not is_label(row[i + 1]):
+                    return row[i + 1]
+                continue
+            match = re.match(r"(?i)^(?:" + pattern + r")(?:\s*\([^)]*\))?\s*[:=]?\s+(.+)$", cell)
+            if match:
+                return match.group(1).strip()
+    return None
+
+
+def columns(text: str) -> list[list[str]]:
+    # PDF text extraction separates visual columns with multiple spaces.
+    return [[cell.strip() for cell in re.split(r"[ \t]{2,}", line.strip()) if cell.strip()]
+            for line in text.splitlines() if line.strip()]
+
+
+def is_label(value: str) -> bool:
+    return any(re.fullmatch(r"(?i)(?:" + p + r")(?:\s*\([^)]*\))?\s*[:=]?", value)
+               for p in LABELS.values()) or value.upper() in {"INVOICE", "INVOICE DETAILS", "BILL TO"}
+
+
+def layout_names(text: str) -> tuple[str | None, str | None]:
+    rows = columns(text)
+    supplier = customer = None
+    for i, row in enumerate(rows[:12]):
+        if any(re.fullmatch(r"(?i)invoice", cell) for cell in row):
+            first = row[0]
+            if first.upper() != "INVOICE" and not is_label(first) and not re.search(r"\d|@", first):
+                supplier = first
+            elif i and len(rows[0]) == 1:
+                first = rows[0][0]
+                if not is_label(first) and not re.search(r"\d|@", first):
+                    supplier = first
+        if row[0].casefold() == "bill to" and i + 1 < len(rows):
+            candidate = rows[i + 1][0]
+            if not is_label(candidate) and not re.search(r"\d|@", candidate):
+                customer = candidate
+    return supplier, customer
+
+
+def layout_items(text: str) -> list[LineItem]:
+    rows = columns(text)
+    items = []
+    active = False
+    for row in rows:
+        joined = " ".join(row).casefold()
+        if ("description" in joined or "item" in joined) and "qty" in joined and "amount" in joined:
+            active = True
+            continue
+        if not active:
+            continue
+        if re.match(r"(?i)^(?:sub\s*total|total|sales\s*tax|tax|amount\s*due)\b", row[0]):
+            active = False
+            continue
+        if len(row) != 4:
+            continue
+        description, qty, price, amount = row
+        values = [parse_money(v) for v in (qty, price, amount)]
+        if all(v is not None for v in values) and values[0] > 0:
+            items.append(LineItem(description=description, quantity=values[0],
+                                  unit_price=values[1], amount=values[2]))
+    return items
 
 
 def parse_invoice(text: str) -> Invoice:
     fields = {name: labeled(text, pattern) for name, pattern in LABELS.items()}
+    supplier, customer = layout_names(text)
+    if not fields["supplier_name"]:
+        fields["supplier_name"] = supplier
+    if not fields["customer_name"] or is_label(fields["customer_name"]):
+        fields["customer_name"] = customer
     for name in ("subtotal", "tax", "total", "discount", "charges"):
         fields[name] = parse_money(fields[name])
     fields["invoice_date"] = parse_date(fields["invoice_date"])
     currency = fields["currency"]
     fields["currency"] = currency.upper() if currency and re.fullmatch(r"[A-Za-z]{3}", currency) else None
+    # A dollar sign alone is ambiguous. A US state and ZIP in the address
+    # provide additional evidence for the currency used on this invoice.
+    if not fields["currency"] and "$" in text and re.search(
+        r"\b(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\s+\d{5}(?:-\d{4})?\b", text):
+        fields["currency"] = "USD"
     # Explicit pipe-delimited line items are supported without guessing table columns.
     lines = []
     for row in text.splitlines():
@@ -97,7 +169,7 @@ def parse_invoice(text: str) -> Invoice:
             if len(parts) == 4:
                 lines.append(LineItem(description=parts[0] or None, quantity=parse_money(parts[1]),
                                       unit_price=parse_money(parts[2]), amount=parse_money(parts[3])))
-    return Invoice(**fields, line_items=lines)
+    return Invoice(**fields, line_items=lines or layout_items(text))
 
 
 def missing_fields(invoice: Invoice) -> list[str]:
